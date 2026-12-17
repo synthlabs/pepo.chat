@@ -19,28 +19,41 @@
 	}
 </script>
 
-<div class="dmsg" class:alt={index % 2 === 1} class:sent={message.you}>
+<div
+	class="dmsg"
+	class:alt={index % 2 === 1}
+	class:sent={message.you}
+	data-demo-translation={message.translation ? true : undefined}
+>
 	<span class="dmsg-time">{message.ts}</span>
 	{#each message.badges as badge (badge)}
 		<img class="dmsg-badge" src={BADGE_IMAGES[badge]} alt="" width="18" height="18" />
 	{/each}
 	<span class="dmsg-user" style={`color: ${message.color};`}>{message.user}</span>
 	<span class="dmsg-sep">: </span>
-	{#each message.text.split(/\s+/) as token, tokenIndex (`${message.id}-${tokenIndex}`)}
-		{@const emote = usableEmote(token)}
-		{#if emote}
-			{#if tokenIndex > 0}<span> </span>{/if}
-			<img
-				class="dmsg-emote"
-				src={EMOTES[emote]}
-				alt={emote}
-				title={emote}
-				onerror={() => onemoteerror(emote)}
-			/>
-		{:else}
-			<span>{tokenIndex === 0 ? token : ` ${token}`}</span>
-		{/if}
-	{/each}
+	<span class="dmsg-text" lang={message.translation?.sourceLanguage}>
+		{#each message.text.split(/\s+/) as token, tokenIndex (`${message.id}-${tokenIndex}`)}
+			{@const emote = usableEmote(token)}
+			{#if emote}
+				{#if tokenIndex > 0}<span> </span>{/if}
+				<img
+					class="dmsg-emote"
+					src={EMOTES[emote]}
+					alt={emote}
+					title={emote}
+					onerror={() => onemoteerror(emote)}
+				/>
+			{:else}
+				<span>{tokenIndex === 0 ? token : ` ${token}`}</span>
+			{/if}
+		{/each}
+	</span>
+	{#if message.translation}
+		<div class="dmsg-translation" lang={message.translation.targetLanguage}>
+			<span class="dmsg-language">{message.translation.sourceLanguage.toUpperCase()} → {message.translation.targetLanguage.toUpperCase()}</span>
+			<span>{message.translation.text}</span>
+		</div>
+	{/if}
 </div>
 
 <style>
@@ -57,6 +70,21 @@
 
 	.dmsg.alt {
 		background: hsl(var(--content-secondary));
+	}
+
+	.dmsg-translation {
+		color: hsl(var(--muted-foreground));
+		font-size: 12px;
+		line-height: 1.55;
+		margin-top: 3px;
+	}
+
+	.dmsg-language {
+		color: hsl(var(--c-pepo));
+		font-size: 10.5px;
+		font-weight: 600;
+		margin-right: 8px;
+		white-space: nowrap;
 	}
 
 	.dmsg.sent {

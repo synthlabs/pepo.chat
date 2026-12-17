@@ -164,7 +164,12 @@ async function main() {
 
         const consoleErrors = [];
         const uncaughtExceptions = [];
+        const externalDataRequests = [];
         cdp.on((msg) => {
+            if (msg.method === 'Network.requestWillBeSent' && ['Fetch', 'XHR'].includes(msg.params.type)) {
+                const url = new URL(msg.params.request.url);
+                if (!['127.0.0.1', 'api.github.com'].includes(url.hostname)) externalDataRequests.push(url.href);
+            }
             if (msg.method === 'Runtime.exceptionThrown') {
                 uncaughtExceptions.push(msg.params.exceptionDetails?.exception?.description ?? 'exception');
             }
@@ -186,6 +191,7 @@ async function main() {
 
         await cdp.send('Page.enable');
         await cdp.send('Runtime.enable');
+        await cdp.send('Network.enable');
         await cdp.send('Fetch.enable', {
             patterns: [{ urlPattern: 'https://api.github.com/repos/synthlabs/pepo/releases/latest' }]
         });
@@ -216,8 +222,8 @@ async function main() {
 					window.__auditClick = { matched: el.contains(event.target), x: event.clientX, y: event.clientY, target: event.target.outerHTML.slice(0, 200) };
 				}, { once: true, capture: true });
 				return {
-					x: (x - visualViewport.offsetLeft) * visualViewport.scale,
-					y: (y - visualViewport.offsetTop) * visualViewport.scale,
+					x: x - visualViewport.offsetLeft,
+					y: y - visualViewport.offsetTop,
 					hit: el.contains(hit), target: hit?.outerHTML.slice(0, 200),
 					viewport: { scale: visualViewport.scale, top: visualViewport.offsetTop, left: visualViewport.offsetLeft }
 				};
@@ -266,15 +272,69 @@ async function main() {
             '/': JSON.parse(await readFile('messages/en.json', 'utf8')),
             '/ru/': JSON.parse(await readFile('messages/ru.json', 'utf8'))
         };
+        const expectedGroups = {
+            chat: {
+                available: ['hero_feature_emotes', 'feature_chat_emote_tools', 'feature_chat_session_history'],
+                planned: ['feature_chat_reply_threads', 'feature_chat_history', 'feature_chat_decorations', 'feature_chat_user_cards', 'feature_chat_modes']
+            },
+            channels: {
+                available: ['feature_channels_following', 'feature_channels_filter', 'feature_channels_live_sorting'],
+                planned: ['feature_channels_favorites', 'feature_channels_live_notifications', 'feature_channels_groups']
+            },
+            app: {
+                available: ['feature_app_platforms', 'hero_feature_open_source', 'feature_app_autoupdater', 'feature_app_preferences'],
+                planned: ['feature_app_mentions', 'feature_app_accounts', 'feature_app_youtube']
+            },
+            events: {
+                available: [],
+                planned: ['feature_events_activity', 'feature_events_moderation', 'feature_events_deleted_messages', 'feature_events_support_activity']
+            },
+            translation: {
+                available: ['feature_translation_automatic'],
+                planned: ['feature_translation_on_demand', 'feature_translation_more_languages']
+            },
+            themes: {
+                available: ['feature_themes_modes'],
+                planned: ['feature_themes_custom', 'feature_themes_import_export', 'feature_themes_presets', 'feature_themes_editor']
+            }
+        };
         const featureCases = [
-            { trigger: 'emotes', group: 'chat', side: 'right', available: ['hero_feature_emotes'], planned: ['feature_chat_reply_threads', 'feature_chat_history', 'feature_chat_decorations'] },
-            { trigger: 'channels', group: 'channels', side: 'left', available: ['feature_channels_following', 'feature_channels_live_sorting'], planned: ['feature_channels_favorites', 'feature_channels_live_notifications', 'feature_channels_groups'] },
-            { trigger: 'app', group: 'app', side: 'left', available: ['hero_feature_platforms', 'hero_feature_open_source', 'feature_app_autoupdater'], planned: ['feature_app_appearance', 'feature_app_mentions', 'feature_app_accounts', 'feature_app_youtube'] },
-            { trigger: 'replies', group: 'chat', side: 'right', available: ['hero_feature_emotes'], planned: ['feature_chat_reply_threads', 'feature_chat_history', 'feature_chat_decorations'] },
-            { trigger: 'events', group: 'events', side: 'right', available: [], planned: ['feature_events_activity', 'feature_events_moderation', 'feature_events_deleted_messages', 'feature_events_support_activity'] },
-            { trigger: 'notifications', group: 'app', side: 'left', available: ['hero_feature_platforms', 'hero_feature_open_source', 'feature_app_autoupdater'], planned: ['feature_app_appearance', 'feature_app_mentions', 'feature_app_accounts', 'feature_app_youtube'] }
-        ];
-        const featureEmphasis = { emotes: 'available', channels: 'available', app: 'available', replies: 'planned', events: 'planned', notifications: 'planned' };
+            { trigger: 'emotes', group: 'chat', side: 'right' },
+            { trigger: 'channels', group: 'channels', side: 'left' },
+            { trigger: 'app', group: 'app', side: 'left' },
+            { trigger: 'translation', group: 'translation', side: 'right' },
+            { trigger: 'replies', group: 'chat', side: 'right' },
+            { trigger: 'events', group: 'events', side: 'right' },
+            { trigger: 'notifications', group: 'app', side: 'left' },
+            { trigger: 'themes', group: 'themes', side: 'left' }
+        ].map((feature) => ({ ...feature, ...expectedGroups[feature.group] }));
+        const featureEmphasis = { emotes: 'available', channels: 'available', app: 'available', translation: 'available', replies: 'planned', events: 'planned', notifications: 'planned', themes: 'planned' };
+        const readTranslation = () => evalJs(`(() => {
+            const row = document.querySelector('[data-demo-translation]');
+            if (!row) return null;
+            const log = document.querySelector('.chat-log').getBoundingClientRect();
+            const bounds = row.getBoundingClientRect();
+            const original = row.querySelector('.dmsg-text');
+            const translation = row.querySelector('.dmsg-translation');
+            return {
+                count: document.querySelectorAll('[data-demo-translation]').length,
+                original: original.textContent.trim(),
+                sourceLanguage: original.lang,
+                text: translation.querySelector('span:last-child').textContent,
+                targetLanguage: translation.lang,
+                label: row.querySelector('.dmsg-language').textContent,
+                visible: bounds.top >= log.top - 1 && bounds.bottom <= log.bottom + 1,
+                contained: bounds.left >= log.left && bounds.right <= log.right + 1 && row.scrollWidth <= row.clientWidth + 1
+            };
+        })()`);
+        const checkTranslation = async (locale, label) => {
+            const sample = await readTranslation();
+            const target = locale === '/' ? 'en' : 'ru';
+            const source = target === 'en' ? 'ru' : 'en';
+            check(`${label}: one prepared translation keeps the original`, sample?.count === 1 && sample.original === translated[locale].demo_translation_original && sample.text === translated[locale].demo_translation_text, JSON.stringify(sample));
+            check(`${label}: translation direction and language attributes match the page`, sample?.sourceLanguage === source && sample.targetLanguage === target && sample.label === `${source.toUpperCase()} → ${target.toUpperCase()}`, JSON.stringify(sample));
+            check(`${label}: bilingual example fits without clipping`, sample?.contained, JSON.stringify(sample));
+        };
         const readDetails = () => evalJs(`(() => {
 			const panel = document.querySelector('#demo-feature-sheet[open]') ?? document.querySelector('#demo-feature-details:not([hidden])');
 			if (!panel) return null;
@@ -286,9 +346,11 @@ async function main() {
 			const lastReachable = !lastItems.length || lastItems.at(-1).getBoundingClientRect().bottom <= body.getBoundingClientRect().bottom + 1;
 			body.scrollTop = 0;
 			const side = document.querySelector('.demo-stage').dataset.detailsSide;
+			const viewport = visualViewport;
 			return {
 				group: panel.dataset.feature,
 				title: panel.querySelector('h3').textContent,
+				intro: panel.querySelector('.feature-details-intro').textContent,
 				available: [...panel.querySelectorAll('[data-status="available"] li span')].map((el) => el.textContent),
 				planned: [...panel.querySelectorAll('[data-status="planned"] li span')].map((el) => el.textContent),
 				bright: getComputedStyle(panel.querySelector('h3')).color,
@@ -300,7 +362,7 @@ async function main() {
 					icons: [...section.querySelectorAll('li svg')].map((element) => getComputedStyle(element).color)
 				})),
 				modal: panel.matches(':modal'), side,
-				contained: r.left >= -1 && r.right <= innerWidth + 1,
+				contained: r.left >= viewport.offsetLeft - 1 && r.right <= viewport.offsetLeft + viewport.width + 1,
 				labelsAbove: !side || [...document.querySelectorAll('.demo-callouts [data-side="' + side + '"]')].every((el) => el.getBoundingClientRect().bottom <= r.top + 1),
 				lastReachable,
 				closeVisible: panel.querySelector('.feature-close').getBoundingClientRect().bottom <= r.bottom,
@@ -421,10 +483,12 @@ async function main() {
                 checkEmphasis(`${label}: ${feature.trigger}`, details, featureEmphasis[feature.trigger]);
                 check(`${label}: ${feature.trigger} title and status bullets`,
                     details.title === translated[locale][`feature_group_${feature.group}_label`] &&
+                    details.intro === translated[locale][`feature_group_${feature.group}_blurb`] &&
                     JSON.stringify(details.available) === JSON.stringify(feature.available.map((key) => translated[locale][key])) &&
                     JSON.stringify(details.planned) === JSON.stringify(feature.planned.map((key) => translated[locale][key])));
                 check(`${label}: ${feature.trigger} panel fits and content is reachable`, details.contained && details.lastReachable && details.closeVisible, JSON.stringify(details));
                 check(`${label}: ${feature.trigger} controls relationship`, await evalJs(`document.querySelector(${JSON.stringify(triggerSelector(feature.trigger))}).getAttribute('aria-controls') === document.querySelector(${JSON.stringify(panelSelector)}).id && document.querySelector(${JSON.stringify(triggerSelector(feature.trigger))}).getAttribute('aria-expanded') === 'true'`));
+                if (feature.trigger === 'translation') check(`${label}: translation example stays visible after panel animation`, (await readTranslation())?.visible);
                 const afterWidth = await evalJs(`document.querySelector('.demo-window').getBoundingClientRect().width`);
                 if (modal) {
                     check(`${label}: ${feature.trigger} is modal without resizing preview`, details.modal && details.focusInside && Math.abs(beforeWidth - afterWidth) < 1);
@@ -432,7 +496,7 @@ async function main() {
                     check(`${label}: ${feature.trigger} traps keyboard focus`, await evalJs(`document.querySelector('#demo-feature-sheet').contains(document.activeElement)`));
                     for (let i = 0; i < 3; i++) await press('Tab', { shift: true });
                     check(`${label}: ${feature.trigger} traps backward keyboard focus`, await evalJs(`document.querySelector('#demo-feature-sheet').contains(document.activeElement)`));
-                    const backdrop = await evalJs(`({ x: innerWidth / 2 * visualViewport.scale, y: Math.max(1, document.querySelector('#demo-feature-sheet').getBoundingClientRect().top - 10 - visualViewport.offsetTop) * visualViewport.scale })`);
+                    const backdrop = await evalJs(`({ x: innerWidth / 2 - visualViewport.offsetLeft, y: Math.max(1, document.querySelector('#demo-feature-sheet').getBoundingClientRect().top - 10 - visualViewport.offsetTop) })`);
                     await clickAt(backdrop.x, backdrop.y);
                     check(`${label}: ${feature.trigger} ignores backdrop clicks`, await evalJs(`document.querySelector('#demo-feature-sheet').open`));
                 } else {
@@ -446,7 +510,7 @@ async function main() {
                     await click('.demo-composer input');
                     check(`${label}: ${feature.trigger} stays open during demo use`, Boolean(await readDetails()));
                 }
-                if (['emotes', 'app', 'events'].includes(feature.trigger)) await screenshot(`${imageName}-details-${feature.group}`);
+                if (['emotes', 'app', 'events', 'translation', 'themes'].includes(feature.trigger)) await screenshot(`${imageName}-details-${feature.group}`);
                 if (['replies', 'notifications'].includes(feature.trigger)) await screenshot(`${imageName}-planned-${feature.trigger}`);
                 await startMotionSample();
                 await click(`${panelSelector} .feature-close`);
@@ -514,6 +578,19 @@ async function main() {
                 await click(triggerSelector('emotes'));
                 await delay(300);
                 check(`${label}: active label toggles details closed`, !await readDetails());
+                await click(triggerSelector('app'));
+                await delay(300);
+                await startMotionSample();
+                await click(triggerSelector('themes'));
+                const themeFrames = await finishMotionSample();
+                checkMotion(`${label}: App to Themes switch`, themeFrames, false);
+                check(`${label}: theme pill switches App to its dedicated card`, (await readDetails())?.group === 'themes');
+                checkEmphasis(`${label}: theme pill`, await readDetails(), 'planned');
+                await click(triggerSelector('app'));
+                await delay(300);
+                check(`${label}: App reopens after Themes`, (await readDetails())?.group === 'app');
+                await press('Escape');
+                await delay(300);
             }
             await fill('.demo-composer input', '');
             await fill('.sidebar-head input', '');
@@ -581,7 +658,7 @@ async function main() {
                 await startMotionSample(650);
                 // Programmatic activation fixes the intervals independently of pointer travel.
                 await evalJs(`(async () => {
-					for (const id of ${JSON.stringify(width >= 1120 ? ['app', 'channels', 'emotes', 'app', 'app', 'app'] : ['app', 'app', 'app'])}) {
+					for (const id of ${JSON.stringify(width >= 1120 ? ['app', 'themes', 'emotes', 'translation', 'app', 'app', 'app'] : ['app', 'themes', 'app', 'app', 'app'])}) {
 						document.querySelector('[data-feature-trigger="' + id + '"]').click();
 						await new Promise((resolve) => setTimeout(resolve, 45));
 					}
@@ -644,6 +721,8 @@ async function main() {
                 // Demo window: frozen snapshot present, no live ticker
                 const demoRows = await evalJs(`document.querySelectorAll('.chat-log .dmsg').length`);
                 check(`${label}: demo snapshot rows`, demoRows === 9, `rows=${demoRows}`);
+                await checkTranslation(locale, label);
+                check(`${label}: translation example is initially visible`, (await readTranslation())?.visible);
 
                 // Measure actual text boxes, not just element visibility.
                 const calloutInfo = await evalJs(`(() => {
@@ -673,17 +752,19 @@ async function main() {
 							return Math.abs((pin.left + pin.right) / 2 - edge) < 2;
 						}),
 						numbers: shipped.map((el) => el.querySelector('.callout-pin').textContent.trim()),
+						plannedOrder: [...document.querySelectorAll('.demo-planned [data-feature-trigger]')].map((el) => el.dataset.featureTrigger),
 						composerBottom: rect(document.querySelector('.demo-composer')).bottom,
 						pageOverflow: document.documentElement.scrollWidth - innerWidth,
 						windowOverflow: document.querySelector('.demo-main').scrollWidth - document.querySelector('.demo-main').clientWidth
 					};
 				})()`);
-                check(`${label}: callout count`, calloutInfo.count === 6, JSON.stringify(calloutInfo));
+                check(`${label}: callout count`, calloutInfo.count === 8, JSON.stringify(calloutInfo));
+                check(`${label}: planned pill order`, calloutInfo.plannedOrder.join(',') === 'replies,events,notifications,themes');
                 check(`${label}: annotations do not overlap`, calloutInfo.overlaps.length === 0, JSON.stringify(calloutInfo.overlaps));
                 check(`${label}: annotations within viewport`, calloutInfo.contained);
                 check(`${label}: planned features below preview`, calloutInfo.plannedBelow);
                 check(`${label}: shipped annotations placement`, vp.width >= 1120 ? calloutInfo.pinsOnEdges : calloutInfo.shippedBelow);
-                check(`${label}: shipped numbers in order`, calloutInfo.numbers.join(',') === '1,2,3');
+                check(`${label}: shipped numbers in order`, calloutInfo.numbers.join(',') === '1,2,3,4');
                 check(`${label}: composer anchored to bottom`, Math.abs(calloutInfo.windowRect.bottom - calloutInfo.composerBottom - 1) < 2);
                 check(`${label}: no horizontal page overflow`, calloutInfo.pageOverflow <= 1, `overflow=${calloutInfo.pageOverflow}`);
                 check(`${label}: no composer overflow`, calloutInfo.windowOverflow <= 1, `overflow=${calloutInfo.windowOverflow}`);
@@ -773,6 +854,17 @@ async function main() {
 					})()`);
                     check(`${label}: capped messages scroll and oldest is reachable`, scrolling.count === 14 && scrolling.overflow && scrolling.atBottom && scrolling.firstReachable, JSON.stringify(scrolling));
                     check(`${label}: composer stays at bottom after sends`, scrolling.composerAligned);
+                    await checkTranslation(locale, `${label} after capped sends`);
+                    await fill('.demo-composer input', 'Translation draft');
+                    await evalJs(`document.querySelector('.chat-log').scrollTop = document.querySelector('.chat-log').scrollHeight`);
+                    check(`${label}: retained translation starts outside the scrolled viewport`, !(await readTranslation())?.visible);
+                    await click('[data-feature-trigger="translation"]');
+                    await delay(300);
+                    check(`${label}: translation callout reveals retained example`, (await readTranslation())?.visible);
+                    check(`${label}: translation callout preserves sent rows and draft`, await evalJs(`document.querySelectorAll('.chat-log .dmsg').length === 14 && document.querySelector('.demo-composer input').value === 'Translation draft' && document.querySelector('.chat-log .dmsg:last-child').textContent.includes('Message 17')`));
+                    await screenshot(`${imageName}-translation-retained`);
+                    await press('Escape');
+                    await delay(300);
                 }
 
                 // Install: fixture artifact resolved, detected platform preselected, radio swap works
@@ -809,6 +901,7 @@ async function main() {
 
         check('no console errors', consoleErrors.length === 0, consoleErrors.join(' | ').slice(0, 300));
         check('no uncaught exceptions', uncaughtExceptions.length === 0, uncaughtExceptions.join(' | ').slice(0, 300));
+        check('demo makes no external data requests beyond release discovery', externalDataRequests.length === 0, externalDataRequests.join(' | '));
     } finally {
         cdp?.close();
         preview.kill('SIGTERM');

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Code, Heart, Monitor, ShieldCheck, Smile } from 'lucide-svelte';
+	import { Code, Heart, Monitor, PackageCheck, ShieldCheck, Smile } from 'lucide-svelte';
 	import DownloadButton from '$lib/components/DownloadButton.svelte';
 	import HeroChatMock from '$lib/components/HeroChatMock.svelte';
 	import InstallPanel from '$lib/components/InstallPanel.svelte';
@@ -86,8 +86,8 @@
 							{msgs.hero_chip_updates()}
 						</span>
 						<span class="hero-assurance">
-							<Code size={13} strokeWidth={1.5} aria-hidden="true" />
-							{msgs.hero_chip_stack()}
+							<PackageCheck size={13} strokeWidth={1.5} aria-hidden="true" />
+							{msgs.hero_chip_no_extensions()}
 						</span>
 						<span class="hero-assurance">
 							<Heart size={13} strokeWidth={1.5} aria-hidden="true" />

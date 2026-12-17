@@ -1,4 +1,6 @@
 import { POOL, type Badge } from "./mock-chat";
+import { m as msgs } from "$lib/paraglide/messages";
+import { getLocale } from "$lib/paraglide/runtime";
 
 export interface DemoMessage {
   id: number;
@@ -7,6 +9,11 @@ export interface DemoMessage {
   color: string;
   badges: Badge[];
   text: string;
+  translation?: {
+    sourceLanguage: "en" | "ru";
+    targetLanguage: "en" | "ru";
+    text: string;
+  };
   you?: boolean;
 }
 
@@ -25,7 +32,7 @@ export const DEMO_TIMES = [
 ];
 
 export function demoSnapshot(): DemoMessage[] {
-  return DEMO_SNAPSHOT.flatMap((poolIndex, i) => {
+  const messages: DemoMessage[] = DEMO_SNAPSHOT.flatMap((poolIndex, i) => {
     const src = POOL[poolIndex];
     if (!src) return [];
     return [
@@ -39,6 +46,17 @@ export function demoSnapshot(): DemoMessage[] {
       },
     ];
   });
+  const example = messages.at(-1);
+  if (example) {
+    const targetLanguage = getLocale();
+    example.text = msgs.demo_translation_original();
+    example.translation = {
+      sourceLanguage: targetLanguage === "ru" ? "en" : "ru",
+      targetLanguage,
+      text: msgs.demo_translation_text(),
+    };
+  }
+  return messages;
 }
 
 /** First id a visitor-sent message can take. */

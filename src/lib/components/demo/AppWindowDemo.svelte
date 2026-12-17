@@ -51,6 +51,9 @@
 	onMount(() => {
 		const media = window.matchMedia('(max-width: 1119px)');
 		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+		const log = stage?.querySelector<HTMLElement>('.chat-log');
+		const previewSize = new ResizeObserver(revealTranslationExample);
+		if (log) previewSize.observe(log);
 		let settleFrame = 0;
 		const update = () => {
 			cancelAnimationFrame(settleFrame);
@@ -66,6 +69,7 @@
 		media.addEventListener('change', update);
 		reducedMotion.addEventListener('change', update);
 		return () => {
+			previewSize.disconnect();
 			cancelAnimationFrame(settleFrame);
 			media.removeEventListener('change', update);
 			reducedMotion.removeEventListener('change', update);
@@ -115,7 +119,7 @@
 	function send() {
 		const text = input.trim();
 		if (!text) return;
-		messages = [
+		const nextMessages: DemoMessage[] = [
 			...messages,
 			{
 				id: nextId++,
@@ -126,7 +130,11 @@
 				text,
 				you: true
 			}
-		].slice(-DEMO_MAX_MESSAGES);
+		];
+		if (nextMessages.length > DEMO_MAX_MESSAGES) {
+			nextMessages.splice(nextMessages.findIndex((message) => !message.translation), 1);
+		}
+		messages = nextMessages;
 		input = '';
 	}
 
@@ -191,7 +199,19 @@
 			closeSidebar();
 			closingOpener = null;
 			activeTrigger = id;
+			if (id === 'translation') {
+				requestAnimationFrame(revealTranslationExample);
+			}
 		}
+	}
+
+	function revealTranslationExample() {
+		if (activeTrigger !== 'translation') return;
+		const log = stage?.querySelector<HTMLElement>('.chat-log');
+		const example = log?.querySelector<HTMLElement>('[data-demo-translation]');
+		if (!log || !example) return;
+		const bounds = example.getBoundingClientRect();
+		log.scrollTop += bounds.top - log.getBoundingClientRect().top - (log.clientHeight - bounds.height) / 2;
 	}
 
 	function onSheetClose() {
