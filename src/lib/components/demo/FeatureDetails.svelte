@@ -55,7 +55,8 @@
 
 	.feature-details-head {
 		align-items: flex-start;
-		border-bottom: 1px solid hsl(var(--border));
+		background: hsl(var(--sidebar-background));
+		border-bottom: 1px solid hsl(var(--sidebar-border));
 		display: flex;
 		flex-shrink: 0;
 		gap: 12px;
@@ -73,7 +74,7 @@
 	.feature-close {
 		align-items: center;
 		background: transparent;
-		border: 1px solid hsl(var(--border));
+		border: 1px solid hsl(var(--sidebar-border));
 		border-radius: var(--radius);
 		color: hsl(var(--muted-foreground));
 		cursor: pointer;
@@ -85,6 +86,7 @@
 	}
 
 	.feature-close:hover {
+		background: hsl(var(--sidebar-accent));
 		border-color: hsl(var(--c-pepo));
 		color: hsl(var(--foreground));
 	}

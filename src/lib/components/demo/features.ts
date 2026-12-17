@@ -67,7 +67,7 @@ export const SHIPPED_CALLOUTS: readonly FeatureTrigger[] = [
 	{ id: 'emotes', feature: 'chat', n: 1, label: msgs.demo_callout_emotes },
 	{ id: 'channels', feature: 'channels', n: 2, label: msgs.demo_callout_channels },
 	{ id: 'app', feature: 'app', n: 3, label: msgs.demo_callout_app },
-	{ id: 'translation', feature: 'translation', n: 4, label: msgs.feature_group_translation_label }
+	{ id: 'translation', feature: 'translation', n: 4, label: msgs.demo_callout_translation }
 ];
 
 export const PLANNED_CALLOUTS: readonly FeatureTrigger[] = [

@@ -64,14 +64,16 @@
 	</ul>
 
 	<div class="sidebar-foot">
-		<span class="ch-avatar you" aria-hidden="true">y</span>
+		<span class="ch-avatar you" aria-hidden="true">{msgs.demo_you().charAt(0).toLowerCase()}</span>
 		<span class="ch-name">{msgs.demo_you()}</span>
 	</div>
 </aside>
 
 <style>
 	.demo-sidebar {
-		border-right: 1px solid hsl(var(--border));
+		background: hsl(var(--sidebar-background));
+		border-right: 1px solid hsl(var(--sidebar-border));
+		color: hsl(var(--sidebar-foreground));
 		display: flex;
 		flex: 1;
 		flex-direction: column;
@@ -87,7 +89,7 @@
 
 	.sidebar-head input {
 		background: hsl(var(--content-primary));
-		border: 1px solid hsl(var(--border));
+		border: 1px solid hsl(var(--sidebar-border));
 		border-radius: var(--radius);
 		color: hsl(var(--foreground));
 		font-size: 12px;
@@ -103,7 +105,7 @@
 	.sort-toggle {
 		align-items: center;
 		background: transparent;
-		border: 1px solid hsl(var(--border));
+		border: 1px solid hsl(var(--sidebar-border));
 		border-radius: var(--radius);
 		color: hsl(var(--muted-foreground));
 		cursor: pointer;
@@ -116,7 +118,7 @@
 
 	.sort-toggle:hover,
 	.sort-toggle[aria-pressed='true'] {
-		background: hsl(var(--content-secondary));
+		background: hsl(var(--sidebar-accent));
 		border-color: hsl(var(--c-pepo));
 		color: hsl(var(--c-pepo));
 	}
@@ -153,12 +155,12 @@
 	}
 
 	.sidebar-channels li.active {
-		background: hsl(var(--content-secondary));
-		color: hsl(var(--foreground));
+		background: hsl(var(--sidebar-accent));
+		color: hsl(var(--sidebar-accent-foreground));
 	}
 
 	.sidebar-channels li.active .ch-avatar {
-		outline: 1px solid hsl(var(--border));
+		outline: 1px solid hsl(var(--sidebar-border));
 	}
 
 	.ch-avatar {
@@ -209,14 +211,14 @@
 
 	.sidebar-foot {
 		align-items: center;
-		border-top: 1px solid hsl(var(--border));
+		border-top: 1px solid hsl(var(--sidebar-border));
 		display: flex;
 		gap: 8px;
 		padding: 10px 12px;
 	}
 
 	.sidebar-foot .ch-name {
-		color: hsl(var(--foreground));
+		color: hsl(var(--sidebar-foreground));
 		font-size: 13px;
 	}
 </style>

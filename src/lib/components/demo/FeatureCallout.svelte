@@ -105,7 +105,7 @@
 
 	.feature-trigger.callout-pill {
 		border: 1px dashed hsl(var(--border));
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 		color: hsl(var(--muted-foreground));
 		display: inline-flex;
 		font-size: 11px;

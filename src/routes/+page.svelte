@@ -8,6 +8,7 @@
 	import AppWindowDemo from '$lib/components/demo/AppWindowDemo.svelte';
 	import GithubGlyph from '$lib/glyphs/GithubGlyph.svelte';
 	import { fetchLatestReleaseAssets, type ReleaseState } from '$lib/platform';
+	import { localizeHref } from '$lib/paraglide/runtime';
 	import { m as msgs } from '$lib/paraglide/messages';
 
 	let releaseState: ReleaseState = $state({ status: 'loading' });
@@ -34,11 +35,11 @@
 
 <div class="landing-page">
 	<header class="site-header">
-		<a class="brand-lockup" href="/" aria-label="pepo">
+		<a class="brand-lockup" href={localizeHref('/')} aria-label="pepo">
 			<img class="brand-logo" src="/pepo-flat.png" alt="" />
 			<span class="brand-name">pepo</span>
 		</a>
-		<nav class="site-nav" aria-label="Primary">
+		<nav class="site-nav" aria-label={msgs.nav_primary_label()}>
 			<a class="site-nav-link" href="#features">{msgs.nav_features()}</a>
 			<a class="site-nav-link" href="#download">{msgs.nav_download()}</a>
 			<a class="site-nav-link" href="https://github.com/synthlabs/pepo" target="_blank" rel="noopener">
@@ -60,15 +61,15 @@
 
 				<div class="hero-feature-list">
 					<div class="hero-feature-row">
-						<Smile class="hero-feature-icon" size={18} strokeWidth={1.5} />
+						<Smile class="hero-feature-icon" size={18} strokeWidth={1.5} aria-hidden="true" />
 						<span>{msgs.hero_feature_emotes()}</span>
 					</div>
 					<div class="hero-feature-row">
-						<Monitor class="hero-feature-icon" size={18} strokeWidth={1.5} />
+						<Monitor class="hero-feature-icon" size={18} strokeWidth={1.5} aria-hidden="true" />
 						<span>{msgs.hero_feature_platforms()}</span>
 					</div>
 					<div class="hero-feature-row">
-						<Code class="hero-feature-icon" size={18} strokeWidth={1.5} />
+						<Code class="hero-feature-icon" size={18} strokeWidth={1.5} aria-hidden="true" />
 						<span>{msgs.hero_feature_open_source()}</span>
 					</div>
 				</div>
@@ -129,7 +130,7 @@
 
 	<footer class="site-footer">
 		<span>{msgs.foot_attribution()}</span>
-		<nav class="footer-nav" aria-label="Footer">
+		<nav class="footer-nav" aria-label={msgs.nav_footer_label()}>
 			<a href="https://github.com/synthlabs/pepo" target="_blank" rel="noopener">{msgs.foot_github()}</a>
 			<a href="https://github.com/synthlabs/pepo/releases" target="_blank" rel="noopener">{msgs.foot_releases()}</a>
 			<a href="https://github.com/synthlabs/pepo/issues" target="_blank" rel="noopener">{msgs.foot_issues()}</a>

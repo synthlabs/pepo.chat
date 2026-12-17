@@ -102,7 +102,7 @@
 		align-items: center;
 		background: transparent;
 		border: 1px solid transparent;
-		border-radius: 3px;
+		border-radius: var(--radius-md);
 		cursor: pointer;
 		display: inline-flex;
 		height: 34px;

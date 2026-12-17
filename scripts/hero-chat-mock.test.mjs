@@ -6,6 +6,10 @@ const source = await readFile(
 	new URL('../src/lib/components/HeroChatMock.svelte', import.meta.url),
 	'utf8'
 );
+const mockChatSource = await readFile(
+	new URL('../src/lib/chat/mock-chat.ts', import.meta.url),
+	'utf8'
+);
 
 const badgeAssets = [
 	['broadcaster', 'broadcaster.png'],
@@ -40,7 +44,7 @@ const expectedEmotes = {
 const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 function emoteCatalogSource() {
-	const match = source.match(/\n\tconst EMOTES = \{(?<catalog>[\s\S]*?)\n\t\} as const;/);
+	const match = mockChatSource.match(/\nexport const EMOTES = \{(?<catalog>[\s\S]*?)\n\} as const;/);
 	assert.ok(match?.groups?.catalog, 'EMOTES catalog must exist');
 	return match.groups.catalog;
 }
@@ -96,11 +100,11 @@ test('emote catalog uses a fixed provider subset', () => {
 });
 
 test('badge catalog uses bundled 72px Twitch assets', async () => {
-	assert.match(source, /type Badge = keyof typeof BADGE_IMAGES;/);
+	assert.match(mockChatSource, /export type Badge = keyof typeof BADGE_IMAGES;/);
 
 	for (const [badge, filename] of badgeAssets) {
 		const key = badge.includes('-') ? `'${badge}'` : badge;
-		assert.match(source, new RegExp(`${key}: '/badges/hero-chat/${filename}'`));
+		assert.match(mockChatSource, new RegExp(`${key}: '/badges/hero-chat/${filename}'`));
 
 		const image = await readFile(
 			new URL(`../static/badges/hero-chat/${filename}`, import.meta.url)
@@ -122,7 +126,7 @@ test('subscriber stand-ins are stable per mock user', () => {
 	]);
 
 	for (const [user, badges] of expectedBadges) {
-		const entry = source.split('\n').find((line) => line.includes(`user: '${user}'`));
+		const entry = mockChatSource.split('\n').find((line) => line.includes(`user: '${user}'`));
 		assert.ok(entry, `${user} must remain in the chat pool`);
 		assert.ok(entry.includes(`badges: ${badges}`), `${user} must use ${badges}`);
 	}

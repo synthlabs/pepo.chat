@@ -10,6 +10,7 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --radius-sheet: 0.75rem;
   --radius-full: 9999px;
 
   --space-0: 0;
@@ -101,6 +102,8 @@ html.dark {
   --popover-foreground: 240 7% 94%;
 
   --primary: 263.4 70% 50.4%;
+  --primary-hover: 263.4 70% 45%;
+  --primary-hover-strong: 263.4 70% 42%;
   --primary-foreground: 240 7% 94%;
 
   --secondary: 215 27.9% 16.9%;
@@ -128,6 +131,10 @@ html.dark {
 
   --content-primary: 221.1 52% 7.2%;
   --content-secondary: 221.1 42% 11.4%;
+
+  --timestamp: #6b7280;
+  --scrollbar-thumb: rgb(109 40 217 / 0.75);
+  --scrim: rgb(0 0 0 / 0.6);
 }
 
 :root.dark,
@@ -140,7 +147,9 @@ html.dark {
   --c-sidebar: hsl(var(--sidebar-background));
   --c-sidebar-fg: hsl(var(--sidebar-foreground));
   --c-sidebar-accent: hsl(var(--sidebar-accent));
+  --c-sidebar-border: hsl(var(--sidebar-border));
   --c-primary: hsl(var(--primary));
+  --c-primary-hover: hsl(var(--primary-hover));
   --c-primary-fg: hsl(var(--primary-foreground));
   --c-accent: hsl(var(--accent));
   --c-destructive: hsl(var(--destructive));

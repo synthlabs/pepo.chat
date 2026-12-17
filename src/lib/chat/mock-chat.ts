@@ -34,7 +34,7 @@ export const EMOTES = {
 	Pepega: 'https://cdn.frankerfacez.com/emoticon/243789/2',
 	GIGACHAD: 'https://cdn.7tv.app/emote/01F6MZGCNG000255K4X1K7NTHR/2x.webp',
 	NOOOO: 'https://cdn.7tv.app/emote/01F6MKTFTG0009C9ZSNZTFV2ZF/2x.webp',
-	COPIUM: 'https://cdn.7tv.app/emote/01F6ME7ADR0000WDA7ERT9H30/2x.webp',
+	COPIUM: 'https://cdn.7tv.app/emote/01F6ME7ADR0000WDA7ERT9H30R/2x.webp',
 	Prayge: 'https://cdn.7tv.app/emote/01F6NACCD80006SZ7ZW5FMWKWK/2x.webp',
 	NODDERS: 'https://cdn.7tv.app/emote/01F6MDFCSR0000WDA7ERT623YT/2x.webp'
 } as const;

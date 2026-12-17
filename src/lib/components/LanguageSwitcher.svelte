@@ -5,7 +5,8 @@
 	import { m as msgs } from '$lib/paraglide/messages';
 
 	let open = $state(false);
-	let root: HTMLDivElement;
+	let root: HTMLDivElement | undefined = $state();
+	let trigger: HTMLButtonElement | undefined = $state();
 
 	const current = $derived(getLocale());
 
@@ -19,6 +20,20 @@
 		open = !open;
 	}
 
+	function onKeydown(event: KeyboardEvent) {
+		if (event.key === 'Escape' && open) {
+			event.preventDefault();
+			open = false;
+			trigger?.focus();
+		}
+	}
+
+	function onFocusOut(event: FocusEvent) {
+		if (open && root && !root.contains(event.relatedTarget as Node | null)) {
+			open = false;
+		}
+	}
+
 	$effect(() => {
 		const onDocClick = (e: MouseEvent) => {
 			if (root && !root.contains(e.target as Node)) open = false;
@@ -28,19 +43,22 @@
 	});
 </script>
 
-<div class="ls" bind:this={root}>
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div class="ls" bind:this={root} onkeydown={onKeydown} onfocusout={onFocusOut}>
 	<button
 		type="button"
 		class="ls-button"
+		bind:this={trigger}
 		aria-haspopup="menu"
 		aria-expanded={open}
+		aria-controls="language-switcher-menu"
 		onclick={toggle}
 	>
-		<Languages size={14} strokeWidth={1.75} />
+		<Languages size={14} strokeWidth={1.75} aria-hidden="true" />
 		<span>{current.toUpperCase()}</span>
 	</button>
 
-	<div class="ls-menu" class:open role="menu">
+	<div class="ls-menu" id="language-switcher-menu" class:open role="menu" inert={!open}>
 		{#each locales as locale (locale)}
 			{@const active = locale === current}
 			<a
@@ -72,34 +90,43 @@
 		color: hsl(var(--muted-foreground));
 		background: transparent;
 		border: 1px solid hsl(var(--border));
-		border-radius: 9999px;
+		border-radius: var(--radius-full);
 		cursor: pointer;
 		transition: color 150ms, border-color 150ms;
 	}
 	.ls-button:hover {
 		color: hsl(var(--foreground));
-		border-color: hsl(215 27.9% 30%);
+		border-color: hsl(var(--c-pepo));
 	}
 	.ls-menu {
 		position: absolute;
-		top: calc(100% + 8px);
+		top: calc(100% + 6px);
 		right: 0;
 		min-width: 160px;
 		background: hsl(var(--popover));
 		border: 1px solid hsl(var(--border));
 		border-radius: var(--radius-lg);
 		box-shadow: var(--shadow-popover);
-		padding: 6px;
-		z-index: 20;
+		padding: 4px;
+		z-index: 60;
 		opacity: 0;
+		visibility: hidden;
 		pointer-events: none;
 		transform: translateY(-4px);
-		transition: opacity 180ms ease-out, transform 180ms ease-out;
+		transition:
+			opacity 180ms ease-out,
+			transform 180ms ease-out,
+			visibility 0ms linear 180ms;
 	}
 	.ls-menu.open {
 		opacity: 1;
+		visibility: visible;
 		pointer-events: auto;
 		transform: translateY(0);
+		transition:
+			opacity 180ms ease-out,
+			transform 180ms ease-out,
+			visibility 0ms linear 0ms;
 	}
 	.ls-item {
 		display: flex;
@@ -113,13 +140,22 @@
 		transition: background-color 150ms ease-out;
 	}
 	.ls-item:hover { background: hsl(var(--accent)); }
-	.ls-item.active { color: hsl(263 75% 75%); }
+	.ls-item.active { color: var(--c-pepo-ring); }
 	.ls-code {
 		font-family: var(--font-mono);
 		font-size: 11px;
 		min-width: 22px;
 		color: hsl(var(--muted-foreground));
 	}
-	.ls-item.active .ls-code { color: hsl(263 75% 75%); }
+	.ls-item.active .ls-code { color: var(--c-pepo-ring); }
 	.ls-name { font-size: 13px; }
+
+	@media (prefers-reduced-motion: reduce) {
+		.ls-button,
+		.ls-menu,
+		.ls-menu.open,
+		.ls-item {
+			transition: none;
+		}
+	}
 </style>

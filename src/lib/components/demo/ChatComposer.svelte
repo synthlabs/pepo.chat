@@ -139,6 +139,6 @@
 	}
 
 	.send:hover {
-		background: hsl(263.4 70% 45%);
+		background: hsl(var(--primary-hover));
 	}
 </style>

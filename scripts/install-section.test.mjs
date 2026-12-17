@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 const page = await readFile(new URL('../src/routes/+page.svelte', import.meta.url), 'utf8');
+const installPanel = await readFile(
+	new URL('../src/lib/components/InstallPanel.svelte', import.meta.url),
+	'utf8'
+);
 const styles = await readFile(new URL('../src/app.css', import.meta.url), 'utf8');
 
 function cssRule(selector) {
@@ -13,40 +17,44 @@ function cssRule(selector) {
 }
 
 test('install downloads retain centralized release asset bindings', () => {
-	assert.match(page, /releaseState\.status === 'ready' \? releaseState\.assets\[p\.id\] : undefined/);
-	assert.match(page, /asset\?\.name \?\? `\$\{msgs\.dl_latest_release\(\)\} · \$\{p\.ext\}`/);
-	assert.match(page, /href=\{asset\?\.url \?\? RELEASES_URL\}/);
+	assert.match(page, /<InstallPanel \{releaseState\} \/>/);
+	assert.match(
+		installPanel,
+		/releaseState\.status === 'ready' \? releaseState\.assets\[current\.id\] : undefined/
+	);
+	assert.match(
+		installPanel,
+		/currentAsset\?\.name \?\? `\$\{msgs\.dl_latest_release\(\)\} · \$\{current\.ext\}`/
+	);
+	assert.match(installPanel, /href=\{currentAsset\?\.url \?\? RELEASES_URL\}/);
 });
 
-test('install section uses the shared heading and cardless OS groups', () => {
+test('install section uses shared heading, platform radios, and flat primary card', () => {
 	const installSection = page.slice(page.indexOf('<section class="landing-section install-section"'));
 
 	assert.match(installSection, /<div class="section-head">/);
-	assert.match(installSection, /{#each INSTALL_GROUPS as group \(group\.id\)}/);
-	assert.match(installSection, /<div class="install-platform-group">/);
-	assert.match(installSection, /<article class="install-card">/);
-	assert.doesNotMatch(installSection, /f-card install-card/);
-	assert.match(cssRule('.install-grid'), /grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)/);
-	assert.match(cssRule('.install-platform-group + .install-platform-group'), /border-left:\s*1px solid hsl\(var\(--border\)\)/);
-	assert.match(cssRule('.install-card + .install-card'), /border-top:\s*1px solid hsl\(var\(--border\)\)/);
+	assert.match(installPanel, /<div class="platform-radios" role="radiogroup"/);
+	assert.match(installPanel, /<article class="install-primary-card">/);
+	assert.match(cssRule('.install-primary-card'), /border:\s*1px solid hsl\(var\(--border\)\)/);
+	assert.doesNotMatch(cssRule('.install-primary-card'), /box-shadow:/);
 });
 
-test('install icons are unboxed and source build spans the section', () => {
-	const iconRule = cssRule('.install-card-icon');
-	const releaseButtonRule = cssRule('.btn-ghost.install-release');
+test('install icon is unboxed and source build disclosure spans the section', () => {
+	const iconRule = cssRule('.install-primary-icon');
 
 	assert.match(iconRule, /color:\s*hsl\(var\(--c-pepo\)\)/);
 	assert.doesNotMatch(iconRule, /background:|border:/);
-	assert.match(releaseButtonRule, /height:\s*36px/);
-	assert.match(releaseButtonRule, /padding:\s*0/);
-	assert.match(releaseButtonRule, /width:\s*36px/);
-	assert.match(cssRule('.build-section'), /border-top:\s*1px solid hsl\(var\(--border\)\)/);
+	assert.match(installPanel, /<details class="build-details">/);
+	assert.match(cssRule('.build-details'), /border-top:\s*1px solid hsl\(var\(--border\)\)/);
 	assert.match(cssRule('.code-block'), /max-width:\s*none/);
 });
 
-test('mobile install downloads stack with horizontal separators', () => {
+test('install steps use a 3-column grid on desktop and stack cleanly on mobile', () => {
+	const stepsRule = cssRule('.install-steps');
 	const mobileStyles = styles.slice(styles.indexOf('@media (max-width: 767px)'));
 
-	assert.match(mobileStyles, /\.install-grid\s*\{[^}]*grid-template-columns:\s*1fr/s);
-	assert.match(mobileStyles, /\.install-platform-group \+ \.install-platform-group\s*\{[^}]*border-left:\s*0;[^}]*border-top:\s*1px solid hsl\(var\(--border\)\)/s);
+	assert.match(stepsRule, /display:\s*grid/);
+	assert.match(stepsRule, /grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)/);
+	assert.match(mobileStyles, /\.install-steps\s*\{[^}]*grid-template-columns:\s*1fr/s);
+	assert.match(mobileStyles, /\.install-primary-card\s*\{[^}]*padding:\s*18px 20px/s);
 });

@@ -59,7 +59,7 @@
 <style>
 	.dmsg {
 		background: hsl(var(--content-primary));
-		border-radius: 3px;
+		border-radius: var(--radius-md);
 		flex-shrink: 0;
 		font-size: 13.5px;
 		line-height: 1.55;
@@ -81,6 +81,7 @@
 
 	.dmsg-language {
 		color: hsl(var(--c-pepo));
+		font-family: var(--font-mono);
 		font-size: 10.5px;
 		font-weight: 600;
 		margin-right: 8px;
@@ -109,7 +110,7 @@
 	}
 
 	.dmsg-time {
-		color: #6b7280;
+		color: var(--timestamp);
 		font-size: 10.5px;
 		font-variant-numeric: tabular-nums;
 		margin-right: 6px;

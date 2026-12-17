@@ -31,7 +31,8 @@
 <style>
 	.window-chrome {
 		align-items: center;
-		border-bottom: 1px solid hsl(var(--border));
+		background: hsl(var(--sidebar-background));
+		border-bottom: 1px solid hsl(var(--sidebar-border));
 		display: flex;
 		flex: 0 0 36px;
 		gap: 10px;
@@ -47,7 +48,7 @@
 	}
 
 	.chrome-dots span {
-		background: hsl(var(--content-secondary));
+		background: hsl(var(--content-primary));
 		border: 1px solid hsl(var(--border));
 		border-radius: 50%;
 		height: 8px;
@@ -71,7 +72,7 @@
 	.sidebar-trigger {
 		align-items: center;
 		background: hsl(var(--content-primary));
-		border: 1px solid hsl(var(--border));
+		border: 1px solid hsl(var(--sidebar-border));
 		border-radius: var(--radius);
 		color: hsl(var(--muted-foreground));
 		cursor: pointer;
@@ -84,6 +85,7 @@
 
 	.sidebar-trigger:hover,
 	.sidebar-trigger[aria-expanded='true'] {
+		background: hsl(var(--sidebar-accent));
 		border-color: hsl(var(--c-pepo));
 		color: hsl(var(--c-pepo));
 	}

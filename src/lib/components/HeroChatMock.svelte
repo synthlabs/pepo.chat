@@ -193,7 +193,7 @@
 	.chat-row {
 		animation: msgIn 380ms ease-out both;
 		background: hsl(var(--content-primary));
-		border-radius: 3px;
+		border-radius: var(--radius-md);
 		color: hsl(var(--foreground));
 		font-size: 14px;
 		line-height: 1.55;
@@ -208,7 +208,7 @@
 	}
 
 	.chat-time {
-		color: #6b7280;
+		color: var(--timestamp);
 		font-size: 11px;
 		font-variant-numeric: tabular-nums;
 		margin-right: 6px;
