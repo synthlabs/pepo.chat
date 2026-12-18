@@ -84,7 +84,8 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 6px;
-		padding: 5px 10px 5px 9px;
+		min-height: 32px;
+		padding: 4px 10px 4px 9px;
 		font-family: inherit;
 		font-size: 13px;
 		color: hsl(var(--muted-foreground));
@@ -92,11 +93,12 @@
 		border: 1px solid hsl(var(--border));
 		border-radius: var(--radius-full);
 		cursor: pointer;
-		transition: color 150ms, border-color 150ms;
+		transition: color 150ms, border-color 150ms, background-color 150ms;
 	}
 	.ls-button:hover {
 		color: hsl(var(--foreground));
 		border-color: hsl(var(--c-pepo));
+		background: hsl(var(--content-secondary));
 	}
 	.ls-menu {
 		position: absolute;
@@ -149,6 +151,21 @@
 	}
 	.ls-item.active .ls-code { color: var(--c-pepo-ring); }
 	.ls-name { font-size: 13px; }
+
+	@media (max-width: 768px) {
+		.ls-button {
+			min-height: 36px;
+			padding: 4px 9px 4px 8px;
+		}
+	}
+
+	@media (max-width: 420px) {
+		.ls-button {
+			gap: 4px;
+			padding: 4px 8px 4px 7px;
+			font-size: 12px;
+		}
+	}
 
 	@media (prefers-reduced-motion: reduce) {
 		.ls-button,

@@ -49,12 +49,20 @@ test('install icon is unboxed and source build disclosure spans the section', ()
 	assert.match(cssRule('.code-block'), /max-width:\s*none/);
 });
 
-test('install steps use a 3-column grid on desktop and stack cleanly on mobile', () => {
+test('install layout uses a 2-column desktop split with ruled steps and stacks on narrow viewports', () => {
+	const gridRule = cssRule('.install-grid');
 	const stepsRule = cssRule('.install-steps');
-	const mobileStyles = styles.slice(styles.indexOf('@media (max-width: 767px)'));
+	const stepNumRule = cssRule('.step-num');
+	const cardRule = cssRule('.install-primary-card');
+	const tabletStyles = styles.slice(styles.indexOf('@media (max-width: 1040px)'));
+	const mobileStyles = styles.slice(styles.indexOf('@media (max-width: 560px)'));
 
-	assert.match(stepsRule, /display:\s*grid/);
-	assert.match(stepsRule, /grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)/);
-	assert.match(mobileStyles, /\.install-steps\s*\{[^}]*grid-template-columns:\s*1fr/s);
-	assert.match(mobileStyles, /\.install-primary-card\s*\{[^}]*padding:\s*18px 20px/s);
+	assert.match(gridRule, /display:\s*grid/);
+	assert.match(gridRule, /grid-template-columns:\s*minmax\(0, 1\.4fr\) minmax\(0, 1fr\)/);
+	assert.match(cardRule, /background:\s*hsl\(var\(--content-primary\)\)/);
+	assert.match(cardRule, /padding:\s*24px/);
+	assert.match(stepsRule, /border-left:\s*1px solid hsl\(var\(--border\)\)/);
+	assert.doesNotMatch(stepNumRule, /border-radius:\s*50%/);
+	assert.match(tabletStyles, /\.install-grid\s*\{[^}]*grid-template-columns:\s*1fr/s);
+	assert.match(mobileStyles, /\.install-primary-card\s*\{[^}]*padding:\s*16px/s);
 });

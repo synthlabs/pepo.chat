@@ -50,7 +50,7 @@
 	onMount(() => {
 		reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		poolIdx = Math.floor(Math.random() * POOL.length);
-		for (let i = 0; i < 4; i += 1) pushMessage(false);
+		for (let i = 0; i < 12; i += 1) pushMessage(false);
 		ticker = setInterval(() => pushMessage(true), MSG_INTERVAL_MS);
 
 		return cleanup;
@@ -176,6 +176,7 @@
 		height: 600px;
 		max-height: 82vh;
 		position: relative;
+		width: 100%;
 		z-index: 10;
 	}
 
@@ -195,6 +196,7 @@
 		background: hsl(var(--content-primary));
 		border-radius: var(--radius-md);
 		color: hsl(var(--foreground));
+		flex-shrink: 0;
 		font-size: 14px;
 		line-height: 1.55;
 		max-height: 96px;
@@ -293,7 +295,7 @@
 
 	@media (max-width: 960px) {
 		.hero-chat-wrap {
-			height: 440px;
+			height: 380px;
 			max-height: none;
 			width: 100%;
 		}
@@ -301,7 +303,7 @@
 
 	@media (max-width: 560px) {
 		.hero-chat-wrap {
-			height: 360px;
+			height: 300px;
 		}
 
 		.chat-row {

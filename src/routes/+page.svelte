@@ -42,8 +42,15 @@
 		<nav class="site-nav" aria-label={msgs.nav_primary_label()}>
 			<a class="site-nav-link" href="#features">{msgs.nav_features()}</a>
 			<a class="site-nav-link" href="#download">{msgs.nav_download()}</a>
-			<a class="site-nav-link" href="https://github.com/synthlabs/pepo" target="_blank" rel="noopener">
-				<GithubGlyph size={16} /> {msgs.nav_github()}
+			<a
+				class="site-nav-link site-nav-github"
+				href="https://github.com/synthlabs/pepo"
+				target="_blank"
+				rel="noopener"
+				aria-label={msgs.nav_github()}
+			>
+				<GithubGlyph size={16} />
+				<span class="nav-github-label">{msgs.nav_github()}</span>
 			</a>
 			<LanguageSwitcher />
 		</nav>
@@ -129,12 +136,14 @@
 	</main>
 
 	<footer class="site-footer">
-		<span>{msgs.foot_attribution()}</span>
-		<nav class="footer-nav" aria-label={msgs.nav_footer_label()}>
-			<a href="https://github.com/synthlabs/pepo" target="_blank" rel="noopener">{msgs.foot_github()}</a>
-			<a href="https://github.com/synthlabs/pepo/releases" target="_blank" rel="noopener">{msgs.foot_releases()}</a>
-			<a href="https://github.com/synthlabs/pepo/issues" target="_blank" rel="noopener">{msgs.foot_issues()}</a>
-			<a href="https://github.com/synthlabs" target="_blank" rel="noopener">{msgs.foot_synthlabs()}</a>
-		</nav>
+		<div class="site-footer-inner">
+			<span>{msgs.foot_attribution()}</span>
+			<nav class="footer-nav" aria-label={msgs.nav_footer_label()}>
+				<a href="https://github.com/synthlabs/pepo" target="_blank" rel="noopener">{msgs.foot_github()}</a>
+				<a href="https://github.com/synthlabs/pepo/releases" target="_blank" rel="noopener">{msgs.foot_releases()}</a>
+				<a href="https://github.com/synthlabs/pepo/issues" target="_blank" rel="noopener">{msgs.foot_issues()}</a>
+				<a href="https://github.com/synthlabs" target="_blank" rel="noopener">{msgs.foot_synthlabs()}</a>
+			</nav>
+		</div>
 	</footer>
 </div>

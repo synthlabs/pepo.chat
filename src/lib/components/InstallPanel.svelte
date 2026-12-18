@@ -60,71 +60,75 @@
 </script>
 
 <div class="install-panel" bind:this={root}>
-	<div class="platform-radios" role="radiogroup" aria-label={msgs.dl_other_platforms()}>
-		{#each PLATFORMS as platform (platform.id)}
-			<button
-				type="button"
-				role="radio"
-				data-radio={platform.id}
-				aria-checked={platform.id === selected}
-				tabindex={platform.id === selected ? 0 : -1}
-				onclick={() => select(platform)}
-				onkeydown={radioKeydown}
-			>
-				<PlatformGlyph icon={platform.icon} size={13} />
-				{radioText(platform)}
-			</button>
-		{/each}
+	<div class="install-grid">
+		<div class="install-download-col">
+			<div class="platform-radios" role="radiogroup" aria-label={msgs.dl_other_platforms()}>
+				{#each PLATFORMS as platform (platform.id)}
+					<button
+						type="button"
+						role="radio"
+						data-radio={platform.id}
+						aria-checked={platform.id === selected}
+						tabindex={platform.id === selected ? 0 : -1}
+						onclick={() => select(platform)}
+						onkeydown={radioKeydown}
+					>
+						<PlatformGlyph icon={platform.icon} size={13} />
+						{radioText(platform)}
+					</button>
+				{/each}
+			</div>
+
+			<article class="install-primary-card">
+				<div class="install-primary-icon">
+					<PlatformGlyph icon={current.icon} size={22} />
+				</div>
+				<div class="install-primary-copy">
+					<span class="install-primary-title">
+						{current.label}
+						{#if detected === current.id}
+							<span class="install-detected-chip">{msgs.install_detected()}</span>
+						{/if}
+					</span>
+					<span class="install-primary-file">
+						{#if releaseState.status === 'loading'}
+							<span class="release-name-skeleton" aria-hidden="true"></span>
+						{:else}
+							{currentAsset?.name ?? `${msgs.dl_latest_release()} · ${current.ext}`}
+						{/if}
+					</span>
+				</div>
+				<a class="btn-primary install-download" href={currentAsset?.url ?? RELEASES_URL}>
+					<Download size={15} strokeWidth={1.75} aria-hidden="true" />
+					{msgs.dl_download_for()} {current.short}
+				</a>
+			</article>
+		</div>
+
+		<ol class="install-steps">
+			<li>
+				<span class="step-num" aria-hidden="true">1</span>
+				<div>
+					<h3>{msgs.install_step1_title()}</h3>
+					<p>{msgs.install_step1_body()}</p>
+				</div>
+			</li>
+			<li>
+				<span class="step-num" aria-hidden="true">2</span>
+				<div>
+					<h3>{msgs.install_step2_title()}</h3>
+					<p>{msgs.install_step2_body()}</p>
+				</div>
+			</li>
+			<li>
+				<span class="step-num" aria-hidden="true">3</span>
+				<div>
+					<h3>{msgs.install_step3_title()}</h3>
+					<p>{msgs.install_step3_body()}</p>
+				</div>
+			</li>
+		</ol>
 	</div>
-
-	<article class="install-primary-card">
-		<div class="install-primary-icon">
-			<PlatformGlyph icon={current.icon} size={22} />
-		</div>
-		<div class="install-primary-copy">
-			<span class="install-primary-title">
-				{current.label}
-				{#if detected === current.id}
-					<span class="install-detected-chip">{msgs.install_detected()}</span>
-				{/if}
-			</span>
-			<span class="install-primary-file">
-				{#if releaseState.status === 'loading'}
-					<span class="release-name-skeleton" aria-hidden="true"></span>
-				{:else}
-					{currentAsset?.name ?? `${msgs.dl_latest_release()} · ${current.ext}`}
-				{/if}
-			</span>
-		</div>
-		<a class="btn-primary install-download" href={currentAsset?.url ?? RELEASES_URL}>
-			<Download size={15} strokeWidth={1.75} aria-hidden="true" />
-			{msgs.dl_download_for()} {current.short}
-		</a>
-	</article>
-
-	<ol class="install-steps">
-		<li>
-			<span class="step-num" aria-hidden="true">1</span>
-			<div>
-				<h3>{msgs.install_step1_title()}</h3>
-				<p>{msgs.install_step1_body()}</p>
-			</div>
-		</li>
-		<li>
-			<span class="step-num" aria-hidden="true">2</span>
-			<div>
-				<h3>{msgs.install_step2_title()}</h3>
-				<p>{msgs.install_step2_body()}</p>
-			</div>
-		</li>
-		<li>
-			<span class="step-num" aria-hidden="true">3</span>
-			<div>
-				<h3>{msgs.install_step3_title()}</h3>
-				<p>{msgs.install_step3_body()}</p>
-			</div>
-		</li>
-	</ol>
 
 	<details class="build-details">
 		<summary>{msgs.build_summary()}</summary>

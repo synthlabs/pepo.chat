@@ -79,10 +79,11 @@
 		color: hsl(var(--muted-foreground));
 		cursor: pointer;
 		display: inline-flex;
-		flex: 0 0 28px;
-		height: 28px;
+		flex: 0 0 32px;
+		height: 32px;
 		justify-content: center;
 		padding: 0;
+		transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
 	}
 
 	.feature-close:hover {
@@ -154,5 +155,22 @@
 
 	.planned li :global(svg) {
 		margin-top: 4px;
+	}
+
+	@media (max-width: 1119px) {
+		.feature-close {
+			flex: 0 0 38px;
+			height: 38px;
+		}
+
+		.feature-details-body {
+			padding-bottom: max(20px, env(safe-area-inset-bottom));
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.feature-close {
+			transition: none;
+		}
 	}
 </style>

@@ -64,6 +64,7 @@
 		display: flex;
 		font: inherit;
 		gap: 8px;
+		min-height: 28px;
 		min-width: 0;
 		padding: 0;
 		pointer-events: auto;
@@ -93,6 +94,7 @@
 		font-weight: 600;
 		height: 18px;
 		justify-content: center;
+		transition: background-color 150ms ease-out, color 150ms ease-out;
 		width: 18px;
 	}
 
@@ -101,23 +103,28 @@
 		font-size: 13px;
 		line-height: 1.45;
 		text-align: left;
+		transition: color 150ms ease-out;
 	}
 
 	.feature-trigger.callout-pill {
+		align-items: center;
 		border: 1px dashed hsl(var(--border));
 		border-radius: var(--radius-full);
 		color: hsl(var(--muted-foreground));
 		display: inline-flex;
-		font-size: 11px;
-		gap: 5px;
+		font-size: 12px;
+		gap: 6px;
 		line-height: 1.3;
 		max-width: 100%;
-		padding: 3px 10px;
+		min-height: 32px;
+		padding: 5px 12px;
+		transition: border-color 150ms ease-out, color 150ms ease-out, background-color 150ms ease-out;
 		width: auto;
 	}
 
 	.callout-pill:hover,
 	.callout-pill[aria-expanded='true'] {
+		background: hsl(var(--content-secondary));
 		border-color: hsl(var(--c-pepo));
 		color: hsl(var(--foreground));
 	}
@@ -130,5 +137,21 @@
 	.callout-planned-tag {
 		color: hsl(var(--c-pepo));
 		flex-shrink: 0;
+		font-weight: 500;
+	}
+
+	@media (max-width: 1119px) {
+		.feature-trigger.callout-pill {
+			min-height: 38px;
+			padding: 6px 13px;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.callout-pin,
+		.callout-label,
+		.feature-trigger.callout-pill {
+			transition: none;
+		}
 	}
 </style>

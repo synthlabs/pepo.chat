@@ -71,7 +71,8 @@ a.link:hover {
   background: hsl(var(--background));
   border-bottom: 1px solid hsl(var(--border));
   display: flex;
-  height: 56px;
+  gap: 16px;
+  height: var(--header-height);
   justify-content: space-between;
   padding: 0 24px;
   position: sticky;
@@ -83,7 +84,9 @@ a.link:hover {
 .brand-lockup {
   align-items: center;
   display: inline-flex;
+  flex: 0 0 auto;
   gap: 10px;
+  min-height: 36px;
   min-width: 0;
 }
 
@@ -117,10 +120,13 @@ a.link:hover {
   display: inline-flex;
   font-size: 14px;
   gap: 8px;
+  min-height: 36px;
+  transition: color 150ms ease-out;
   white-space: nowrap;
 }
 
 .site-nav-link:hover {
+  color: hsl(var(--foreground));
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -130,7 +136,7 @@ a.link:hover {
   display: grid;
   gap: 64px;
   grid-template-columns: minmax(0, 660px) minmax(0, 700px);
-  height: calc(100vh - 57px);
+  height: calc(100vh - var(--header-height));
   justify-content: center;
   min-height: 620px;
   overflow: hidden;
@@ -221,31 +227,24 @@ a.link:hover {
 
 .landing-section {
   border-top: 1px solid hsl(var(--border));
-  padding: 96px 64px;
-  scroll-margin-top: 56px;
+  padding: 88px var(--page-gutter);
+  scroll-margin-top: var(--header-height);
 }
 
 .section-inner,
 .section-head,
 .demo-wrap {
   margin: 0 auto;
-  max-width: 1120px;
+  max-width: var(--page-max);
   width: 100%;
 }
 
 .section-head {
-  align-items: flex-start;
+  align-items: baseline;
   display: flex;
-  gap: 24px;
+  gap: 16px 32px;
   justify-content: space-between;
-  margin-bottom: 40px;
-}
-
-.features-section .section-head,
-.install-section .section-head {
-  flex-direction: column;
-  gap: 12px;
-  justify-content: flex-start;
+  margin-bottom: 36px;
 }
 
 .section-title {
@@ -262,22 +261,17 @@ a.link:hover {
   font-size: 14px;
   line-height: 1.625;
   margin: 0;
-  max-width: 48ch;
+  max-width: 52ch;
   text-wrap: pretty;
 }
 
 .demo-wrap {
   display: flex;
   justify-content: center;
-  max-width: 1284px;
 }
 
 .features-section {
-  padding-inline: 32px;
-}
-
-.features-section .section-head {
-  max-width: 1284px;
+  background: hsl(var(--content-primary));
 }
 
 .demo-stage {
@@ -535,7 +529,7 @@ html:has(.feature-sheet[open]) {
 .demo-planned {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 8px 10px;
   grid-column: 1 / -1;
   justify-content: center;
   list-style: none;
@@ -559,11 +553,11 @@ html:has(.feature-sheet[open]) {
   }
 
   .demo-callouts {
-    gap: 10px 20px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: none;
     height: auto;
-    margin-top: 18px;
+    margin-top: 20px;
   }
 
   .demo-callouts .demo-callout {
@@ -574,6 +568,26 @@ html:has(.feature-sheet[open]) {
     transform: none;
     transition: none;
     width: auto;
+  }
+
+  .demo-stage .demo-callouts .feature-trigger {
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius);
+    gap: 10px;
+    min-height: 44px;
+    padding: 10px 12px;
+    transition: border-color 150ms ease-out, background-color 150ms ease-out;
+  }
+
+  .demo-stage .demo-callouts .feature-trigger:hover,
+  .demo-stage .demo-callouts .feature-trigger[aria-expanded="true"] {
+    background: hsl(var(--content-secondary));
+    border-color: hsl(var(--c-pepo));
+  }
+
+  .demo-stage .demo-callouts .callout-label {
+    color: hsl(var(--foreground));
   }
 
   .demo-callouts .callout-pin {
@@ -595,6 +609,10 @@ html:has(.feature-sheet[open]) {
 @media (max-width: 560px) {
   .demo-stage {
     --demo-height: 440px;
+  }
+
+  .demo-callouts {
+    grid-template-columns: 1fr;
   }
 
   .demo-body {
@@ -658,13 +676,27 @@ html:has(.feature-sheet[open]) {
 }
 
 .install-section {
-  padding-bottom: 112px;
+  padding-bottom: 104px;
 }
 
 .install-panel {
   display: flex;
   flex-direction: column;
   gap: 32px;
+}
+
+.install-grid {
+  align-items: start;
+  display: grid;
+  gap: 36px;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+}
+
+.install-download-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
 }
 
 .platform-radios {
@@ -683,7 +715,9 @@ html:has(.feature-sheet[open]) {
   display: inline-flex;
   font-size: 12.5px;
   gap: 7px;
+  min-height: 34px;
   padding: 6px 14px;
+  transition: border-color 150ms ease-out, color 150ms ease-out, background-color 150ms ease-out;
 }
 
 .platform-radios button:hover {
@@ -699,12 +733,13 @@ html:has(.feature-sheet[open]) {
 
 .install-primary-card {
   align-items: center;
+  background: hsl(var(--content-primary));
   border: 1px solid hsl(var(--border));
   border-radius: var(--radius);
   display: grid;
-  gap: 18px;
+  gap: 16px;
   grid-template-columns: 28px minmax(0, 1fr) auto;
-  padding: 22px 48px;
+  padding: 24px;
 }
 
 .install-primary-icon {
@@ -727,9 +762,10 @@ html:has(.feature-sheet[open]) {
   align-items: center;
   color: hsl(var(--foreground));
   display: flex;
+  flex-wrap: wrap;
   font-size: 17px;
   font-weight: 500;
-  gap: 10px;
+  gap: 8px 10px;
 }
 
 .install-detected-chip {
@@ -759,43 +795,50 @@ html:has(.feature-sheet[open]) {
 }
 
 .install-download {
+  min-height: 40px;
   white-space: nowrap;
 }
 
 .install-steps {
-  border-top: 1px solid hsl(var(--border));
-  display: grid;
-  gap: 24px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-left: 1px solid hsl(var(--border));
+  display: flex;
+  flex-direction: column;
   list-style: none;
   margin: 0;
-  padding: 28px 0 0;
+  padding: 4px 0 4px 28px;
 }
 
 .install-steps li {
-  display: flex;
+  border-bottom: 1px solid hsl(var(--border));
+  display: grid;
   gap: 12px;
+  grid-template-columns: 18px minmax(0, 1fr);
   min-width: 0;
+  padding: 14px 0;
+}
+
+.install-steps li:first-child {
+  padding-top: 0;
+}
+
+.install-steps li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
 }
 
 .step-num {
-  align-items: center;
-  border: 1px solid hsl(var(--c-pepo));
-  border-radius: 50%;
   color: hsl(var(--c-pepo));
-  display: inline-flex;
-  flex: 0 0 24px;
-  font-size: 12px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
   font-weight: 600;
-  height: 24px;
-  justify-content: center;
-  width: 24px;
+  line-height: 1.45;
 }
 
 .install-steps h3 {
   color: hsl(var(--foreground));
   font-size: 14.5px;
   font-weight: 500;
+  line-height: 1.4;
   margin: 0;
 }
 
@@ -808,14 +851,16 @@ html:has(.feature-sheet[open]) {
 
 .build-details {
   border-top: 1px solid hsl(var(--border));
-  padding-top: 20px;
+  padding-top: 12px;
 }
 
 .build-details summary {
   color: hsl(var(--foreground));
   cursor: pointer;
+  display: list-item;
   font-size: 14.5px;
   font-weight: 500;
+  padding: 8px 0;
 }
 
 .build-details summary::marker {
@@ -1051,6 +1096,9 @@ html:has(.feature-sheet[open]) {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .site-nav-link,
+  .platform-radios button,
+  .demo-stage .demo-callouts .feature-trigger,
   .btn-primary,
   .btn-ghost,
   .btn-split > .primary,
@@ -1061,13 +1109,20 @@ html:has(.feature-sheet[open]) {
 }
 
 .site-footer {
-  align-items: center;
   border-top: 1px solid hsl(var(--border));
   color: hsl(var(--muted-foreground));
-  display: flex;
   font-size: 12px;
+  padding: 24px var(--page-gutter);
+}
+
+.site-footer-inner {
+  align-items: center;
+  display: flex;
+  gap: 16px;
   justify-content: space-between;
-  padding: 24px 64px;
+  margin: 0 auto;
+  max-width: var(--page-max);
+  width: 100%;
 }
 
 .footer-nav {
@@ -1077,12 +1132,24 @@ html:has(.feature-sheet[open]) {
   min-width: 0;
 }
 
+.footer-nav a {
+  align-items: center;
+  display: inline-flex;
+  min-height: 32px;
+  transition: color 150ms ease-out;
+}
+
 .footer-nav a:hover {
+  color: hsl(var(--foreground));
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
 @media (max-width: 1180px) {
+  :root {
+    --page-gutter: 32px;
+  }
+
   .hero-section {
     gap: 40px;
     padding: 0 32px 32px;
@@ -1093,84 +1160,118 @@ html:has(.feature-sheet[open]) {
   }
 }
 
+@media (max-width: 1040px) {
+  .install-grid {
+    gap: 28px;
+    grid-template-columns: 1fr;
+  }
+
+  .install-steps {
+    border-left: 0;
+    border-top: 1px solid hsl(var(--border));
+    padding: 20px 0 0;
+  }
+}
+
 @media (max-width: 960px) {
+  :root {
+    --page-gutter: 24px;
+  }
+
   .hero-section {
+    gap: 32px;
     grid-template-columns: 1fr;
     height: auto;
-    min-height: calc(100vh - 57px);
-    padding: 40px 24px 64px;
+    min-height: 0;
+    padding: 40px 24px 56px;
   }
 
   .landing-section {
-    padding: 72px 24px;
+    padding-bottom: 72px;
+    padding-top: 72px;
   }
 
   .install-section {
-    padding-bottom: 88px;
+    padding-bottom: 84px;
   }
 }
 
 @media (max-width: 768px) {
-  .landing-section {
-    scroll-margin-top: 96px;
-  }
-
-  .site-header {
-    align-items: flex-start;
-    flex-direction: column;
-    height: auto;
-    gap: 12px;
-    min-height: 56px;
-    padding: 12px 20px;
-  }
-
   .site-nav {
-    flex-wrap: wrap;
-    gap: 10px 16px;
-    width: 100%;
+    gap: 16px;
   }
 
   .site-nav-link {
-    flex: 0 0 auto;
+    min-height: 40px;
   }
 
   .section-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .platform-radios button {
+    min-height: 40px;
+  }
+
+  .install-primary-card {
+    padding: 20px;
+  }
+
+  .site-footer-inner {
+    align-items: flex-start;
     flex-direction: column;
     gap: 12px;
   }
 
   .footer-nav {
     flex-wrap: wrap;
+    gap: 8px 18px;
     justify-content: flex-start;
   }
 
-  .site-footer {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 16px;
-    padding: 24px;
+  .footer-nav a {
+    min-height: 36px;
   }
 }
 
-@media (max-width: 767px) {
-  .install-steps {
-    grid-template-columns: 1fr;
+@media (max-width: 640px) {
+  .nav-github-label {
+    display: none;
+  }
+
+  .site-nav-github {
+    border-radius: var(--radius);
+    justify-content: center;
+    min-width: 36px;
+    padding: 0;
+  }
+
+  .site-nav-github:hover {
+    background: hsl(var(--secondary));
+    text-decoration: none;
   }
 
   .install-primary-card {
     grid-template-columns: 28px minmax(0, 1fr);
-    padding: 18px 20px;
   }
 
   .install-download {
     grid-column: 1 / -1;
     justify-content: center;
+    min-height: 44px;
   }
 }
 
 @media (max-width: 560px) {
+  :root {
+    --page-gutter: 16px;
+  }
+
   .hero-section {
-    padding: 40px 16px 56px;
+    padding: 32px 16px 48px;
   }
 
   .hero-title {
@@ -1193,6 +1294,12 @@ html:has(.feature-sheet[open]) {
     gap: 8px;
   }
 
+  .hero-source {
+    justify-content: center;
+    min-height: 44px;
+    width: 100%;
+  }
+
   .download-wrap {
     display: block;
     width: 100%;
@@ -1206,6 +1313,7 @@ html:has(.feature-sheet[open]) {
   .download-wrap .primary {
     flex: 1;
     justify-content: flex-start;
+    min-height: 48px;
     min-width: 0;
     padding: 12px 14px;
   }
@@ -1221,14 +1329,9 @@ html:has(.feature-sheet[open]) {
     right: 0;
   }
 
-  .hero-source {
-    justify-content: center;
-    width: 100%;
-  }
-
   .landing-section {
-    padding-left: 16px;
-    padding-right: 16px;
+    padding-bottom: 60px;
+    padding-top: 60px;
   }
 
   .section-title {
@@ -1245,12 +1348,51 @@ html:has(.feature-sheet[open]) {
   }
 }
 
+@media (max-width: 420px) {
+  .site-header {
+    gap: 8px;
+    padding: 0 12px;
+  }
+
+  .brand-lockup {
+    gap: 7px;
+  }
+
+  .brand-logo {
+    height: 22px;
+  }
+
+  .brand-name {
+    font-size: 15px;
+  }
+
+  .site-nav {
+    gap: 10px;
+  }
+
+  .site-nav-link {
+    font-size: 13px;
+  }
+
+  .site-nav-github {
+    min-width: 32px;
+  }
+}
+
 @media (max-width: 380px) {
   .hero-title {
     font-size: 36px;
   }
 
   .site-nav {
-    gap: 12px;
+    gap: 8px;
+  }
+
+  .site-nav-link {
+    font-size: 12.5px;
+  }
+
+  .site-nav-github {
+    min-width: 28px;
   }
 }
